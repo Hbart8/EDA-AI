@@ -1,0 +1,14 @@
+/\.git/
+/node_modules/
+/src/
+/config/
+/build/
+/_ref_pro_api_sdk/
+/_ref_eext_chat_with_ai_kimi/
+/.editorconfig
+/.gitattributes
+/.gitignore
+/package-lock.json
+/package.json
+/tsconfig.json
+debug.log

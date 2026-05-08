@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<link rel="stylesheet" href="/iframe/style.css" />
+		<title>AI 画PCB Studio</title>
+	</head>
+	<body>
+		<div class="shell">
+			<header class="hero">
+				<div>
+					<p class="eyebrow">JLCEDA Pro Extension</p>
+					<h1>AI 画PCB Studio</h1>
+					<p class="subtitle">一句话提需求，让 AI 自动拆解成图像提示词、图层、尺寸和位置，再直接生成并插入到当前 PCB。</p>
+				</div>
+				<button id="toggle-settings" class="ghost-button" type="button">收起设置</button>
+			</header>
+
+			<section id="settings-panel" class="panel settings-panel">
+				<div class="panel-title-row">
+					<h2>接口配置</h2>
+					<span class="hint">支持 OpenAI 兼容接口。直接制作依赖聊天模型和图片模型；只导入本地图时不依赖图片接口。</span>
+				</div>
+				<div class="grid two-col">
+					<label class="field">
+						<span>API Key</span>
+						<input id="api-key" type="password" placeholder="sk-..." />
+					</label>
+					<label class="field">
+						<span>聊天模型 API URL</span>
+						<input id="chat-url" type="text" placeholder="例如 https://api.openai.com/v1/chat/completions" />
+					</label>
+					<label class="field">
+						<span>聊天模型名称</span>
+						<input id="chat-model" type="text" placeholder="例如 gpt-4.1-mini" />
+					</label>
+					<label class="field">
+						<span>文生图 API URL</span>
+						<input id="image-url" type="text" placeholder="例如 https://api.openai.com/v1/images/generations" />
+					</label>
+					<label class="field">
+						<span>文生图模型名称</span>
+						<input id="image-model" type="text" value="gpt-image-1" />
+					</label>
+					<label class="field">
+						<span>图片尺寸</span>
+						<select id="image-size">
+							<option value="1024x1024">1024 x 1024</option>
+							<option value="1024x1536">1024 x 1536</option>
+							<option value="1536x1024">1536 x 1024</option>
+						</select>
+					</label>
+				</div>
+				<label class="field">
+					<span>额外请求 JSON</span>
+					<textarea id="extra-image-body" rows="3" placeholder='可选，例如 {"background":"transparent","quality":"high"}'></textarea>
+				</label>
+			</section>
+
+			<section class="panel">
+				<div class="panel-title-row">
+					<h2>AI 直接制作</h2>
+					<span class="hint">示例：帮我画一只黑白机甲狐狸，放到顶层丝印，宽 18mm，靠近原点。</span>
+				</div>
+				<label class="field">
+					<span>自然语言需求</span>
+					<textarea
+						id="direct-request"
+						rows="5"
+						placeholder="例如：帮我画一个黑白赛博龙徽章，放到顶层丝印，宽 22mm，高 18mm，位置 x=10mm y=12mm，线条清晰，避免大面积纯黑。"
+					></textarea>
+				</label>
+				<div class="actions">
+					<button id="direct-make" type="button">AI 直接制作</button>
+				</div>
+			</section>
+
+			<section class="panel">
+				<div class="panel-title-row">
+					<h2>高级控制</h2>
+					<span class="hint">如果你想手动控制，也可以先优化提示词，再生成预览图，最后自己放置。</span>
+				</div>
+				<label class="field">
+					<span>图像提示词</span>
+					<textarea id="prompt" rows="5" placeholder="例如：黑白高对比度的机械鸟徽章，适合单色 PCB 丝印，线条清晰，背景纯白。"></textarea>
+				</label>
+				<div class="actions">
+					<button id="optimize-prompt" type="button">优化提示词</button>
+					<button id="generate-image" type="button">生成预览图</button>
+					<button id="upload-image" type="button" class="ghost-button">导入本地图像</button>
+					<input id="file-input" type="file" accept="image/*" hidden />
+				</div>
+			</section>
+
+			<section class="panel">
+				<div class="panel-title-row">
+					<h2>PCB 放置参数</h2>
+					<span class="hint">这里用 mm 输入，扩展内部会自动转换到嘉立创 PCB 数据单位 mil。</span>
+				</div>
+				<div class="grid four-col">
+					<label class="field">
+						<span>目标图层</span>
+						<select id="target-layer">
+							<option value="TOP_SILKSCREEN">顶层丝印</option>
+							<option value="BOTTOM_SILKSCREEN">底层丝印</option>
+							<option value="TOP">顶层铜箔</option>
+							<option value="BOTTOM">底层铜箔</option>
+							<option value="TOP_SOLDER_MASK">顶层阻焊</option>
+							<option value="BOTTOM_SOLDER_MASK">底层阻焊</option>
+							<option value="DOCUMENT">文档层</option>
+							<option value="MECHANICAL">机械层</option>
+						</select>
+					</label>
+					<label class="field">
+						<span>X (mm)</span>
+						<input id="place-x" type="number" step="0.1" value="0" />
+					</label>
+					<label class="field">
+						<span>Y (mm)</span>
+						<input id="place-y" type="number" step="0.1" value="0" />
+					</label>
+					<label class="field">
+						<span>宽度 (mm)</span>
+						<input id="place-width" type="number" step="0.1" value="20" />
+					</label>
+					<label class="field">
+						<span>高度 (mm)</span>
+						<input id="place-height" type="number" step="0.1" value="20" />
+					</label>
+					<label class="field checkbox-field">
+						<input id="lock-ratio" type="checkbox" checked />
+						<span>保持宽高比</span>
+					</label>
+					<label class="field">
+						<span>旋转角度</span>
+						<input id="rotation" type="number" step="1" value="0" />
+					</label>
+					<label class="field checkbox-field">
+						<input id="mirror" type="checkbox" />
+						<span>水平镜像</span>
+					</label>
+					<label class="field checkbox-field">
+						<input id="lock-primitive" type="checkbox" />
+						<span>放置后锁定</span>
+					</label>
+				</div>
+			</section>
+
+			<section class="panel advanced-panel">
+				<div class="panel-title-row">
+					<h2>位图转多边形</h2>
+					<span class="hint">调用官方 <code>convertImageToComplexPolygon()</code>，复杂图案建议从简单参数开始。</span>
+				</div>
+				<div class="grid four-col">
+					<label class="field">
+						<span>容差</span>
+						<input id="tolerance" type="number" min="0" max="1" step="0.01" value="0.15" />
+					</label>
+					<label class="field">
+						<span>简化</span>
+						<input id="simplification" type="number" min="0" max="1" step="0.01" value="0.12" />
+					</label>
+					<label class="field">
+						<span>平滑</span>
+						<input id="smoothing" type="number" min="0" max="1.33" step="0.01" value="0" />
+					</label>
+					<label class="field">
+						<span>去斑</span>
+						<input id="despeckling" type="number" min="0" max="5" step="0.1" value="0" />
+					</label>
+					<label class="field checkbox-field">
+						<input id="white-background" type="checkbox" checked />
+						<span>白色视为背景</span>
+					</label>
+					<label class="field checkbox-field">
+						<input id="invert-image" type="checkbox" />
+						<span>黑白反相</span>
+					</label>
+				</div>
+			</section>
+
+			<section class="panel preview-panel">
+				<div class="panel-title-row">
+					<h2>预览</h2>
+					<span id="preview-meta" class="hint">还没有图像</span>
+				</div>
+				<div class="preview-card">
+					<img id="preview-image" alt="preview" hidden />
+					<div id="empty-preview" class="empty-preview">生成图像或导入本地图后，会在这里显示。</div>
+				</div>
+				<div class="actions">
+					<button id="place-image" type="button">放到当前 PCB</button>
+					<button id="clear-preview" type="button" class="ghost-button">清空预览</button>
+				</div>
+			</section>
+
+			<section class="panel log-panel">
+				<div class="panel-title-row">
+					<h2>状态</h2>
+					<span class="hint">这里会显示 AI 解析结果、生成状态和放置结果。</span>
+				</div>
+				<div id="status-log" class="status-log"></div>
+			</section>
+		</div>
+
+		<script src="/iframe/app.js"></script>
+	</body>
+</html>

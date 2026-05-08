@@ -1,0 +1,69 @@
+{
+	"name": "jlcpcb-ai-art-studio",
+	"uuid": "f16264741cb049a0924af84b2c024fd8",
+	"displayName": "AI 画PCB Studio",
+	"description": "在嘉立创 EDA 专业版里通过自然语言调用大模型 API，直接生成、导入并插入 PCB 图案。",
+	"version": "0.2.0",
+	"publisher": "huang",
+	"engines": {
+		"eda": "^3.0.0"
+	},
+	"license": "MIT",
+	"repository": {
+		"type": "extension-store",
+		"url": ""
+	},
+	"categories": "Other",
+	"keywords": [
+		"AI",
+		"PCB",
+		"Art",
+		"JLCEDA"
+	],
+	"images": {
+		"logo": "./images/logo.png"
+	},
+	"homepage": "",
+	"bugs": "",
+	"activationEvents": {},
+	"entry": "./dist/index",
+	"dependentExtensions": {},
+	"headerMenus": {
+		"home": [
+			{
+				"id": "ai-pcb-art",
+				"title": "AI 画PCB",
+				"menuItems": [
+					{
+						"id": "open-ai-pcb-art-home",
+						"title": "打开 Studio",
+						"registerFn": "openStudio"
+					},
+					{
+						"id": "open-ai-pcb-art-about-home",
+						"title": "关于...",
+						"registerFn": "about"
+					}
+				]
+			}
+		],
+		"pcb": [
+			{
+				"id": "ai-pcb-art",
+				"title": "AI 画PCB",
+				"menuItems": [
+					{
+						"id": "open-ai-pcb-art-pcb",
+						"title": "打开 Studio",
+						"registerFn": "openStudio"
+					},
+					{
+						"id": "open-ai-pcb-art-about-pcb",
+						"title": "关于...",
+						"registerFn": "about"
+					}
+				]
+			}
+		]
+	}
+}
